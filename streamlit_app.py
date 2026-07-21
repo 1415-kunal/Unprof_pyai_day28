@@ -9,7 +9,7 @@ st.set_page_config(
     layout="wide",
     initial_sidebar_state="expanded"
 )
-
+API_BASE_URL = "http://127.0.0.1:8000"
 # ==================================================
 # Sidebar
 # ==================================================
@@ -50,20 +50,23 @@ with st.sidebar:
                     }
 
                     response = requests.post(
-                        "http://127.0.0.1:8000/upload",
+                        f"{API_BASE_URL}/upload",
                         files=files,
                         timeout=300
                     )
 
-                    response.raise_for_status()
+                    if response.status_code == 200:
 
-                    result = response.json()
+                        result = response.json()
 
-                    st.session_state.pdf_uploaded = True
-                    st.session_state.pdf_name = uploaded_file.name
+                        st.session_state.pdf_uploaded = True
+                        st.session_state.pdf_name = uploaded_file.name
 
-                    st.success("PDF uploaded and indexed successfully!")
+                        st.success(result["message"])
 
+                    else:
+
+                        st.error(response.json()["detail"])
                 except requests.exceptions.ConnectionError:
 
                     st.error(
@@ -76,9 +79,11 @@ with st.sidebar:
                         "Upload timed out."
                     )
 
-                except Exception as e:
+                except Exception:
 
-                    st.error(f"Error: {e}")
+                    st.error(
+                        "Failed to upload and process the PDF."
+                    )
             
         st.divider()
 
@@ -87,13 +92,12 @@ with st.sidebar:
         try:
 
             response = requests.get(
-                "http://127.0.0.1:8000/",
+                API_BASE_URL,
                 timeout=5
             )
 
-            if response.status_code == 200:
+            if response.ok:
                 st.success("Backend Connected")
-
             else:
                 st.error("Backend Not Ready")
 
@@ -197,7 +201,7 @@ prompt = st.chat_input(
     disabled=not st.session_state.pdf_uploaded
 )
 
-if prompt:
+if prompt and prompt.strip():
 
     # Store user message
     st.session_state.messages.append(
@@ -217,14 +221,18 @@ if prompt:
         with st.spinner("Generating answer..."):
 
             api_response = requests.post(
-                "http://127.0.0.1:8000/ask",
+                f"{API_BASE_URL}/ask",
                 json={"query": prompt},
                 timeout=60
             )
 
-            api_response.raise_for_status()
+            if api_response.status_code == 200:
 
-            response = api_response.json()["answer"]
+                response = api_response.json()["answer"]
+
+            else:
+
+                response = api_response.json()["detail"]
 
     except requests.exceptions.ConnectionError:
 
@@ -237,9 +245,12 @@ if prompt:
 
         response = "The request timed out."
 
-    except Exception as e:
+    except Exception:
 
-        response = f"Error: {e}"
+        response = (
+            "Something went wrong while generating the answer. "
+            "Please try again."
+        )
 
     # Store assistant response
     st.session_state.messages.append(
