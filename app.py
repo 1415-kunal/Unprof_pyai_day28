@@ -28,22 +28,38 @@ def home():
 @app.post("/upload")
 async def upload_pdf(file: UploadFile = File(...)):
     """
-    Upload a PDF, process it, and create a FAISS vector database.
+    Upload a PDF, validate it, and create a FAISS vector database.
     """
 
-    # Validate file type
-    if file.content_type != "application/pdf":
+    # Check if a file was selected
+    if not file.filename:
+        raise HTTPException(
+            status_code=400,
+            detail="No file selected."
+        )
+
+    # Validate file extension
+    if not file.filename.lower().endswith(".pdf"):
         raise HTTPException(
             status_code=400,
             detail="Only PDF files are allowed."
         )
 
-    # Save uploaded PDF
     file_path = os.path.join(UPLOAD_FOLDER, file.filename)
 
     try:
+        # Save uploaded file
         with open(file_path, "wb") as buffer:
             shutil.copyfileobj(file.file, buffer)
+
+        # Check if uploaded PDF is empty
+        if os.path.getsize(file_path) == 0:
+            os.remove(file_path)
+
+            raise HTTPException(
+                status_code=400,
+                detail="Uploaded PDF is empty."
+            )
 
         # Create vector database
         chunk_count = create_vector_db(file_path)
@@ -54,12 +70,19 @@ async def upload_pdf(file: UploadFile = File(...)):
             "chunks_created": chunk_count
         }
 
+    except HTTPException:
+        raise
+
     except Exception as e:
+
+        # Remove uploaded file if processing fails
+        if os.path.exists(file_path):
+            os.remove(file_path)
+
         raise HTTPException(
             status_code=500,
             detail=f"Error processing PDF: {str(e)}"
-        )
-    
+        ) 
 
 @app.post("/ask")
 def ask_question(request: QueryRequest):
