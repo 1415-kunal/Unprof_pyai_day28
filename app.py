@@ -86,14 +86,33 @@ async def upload_pdf(file: UploadFile = File(...)):
 
 @app.post("/ask")
 def ask_question(request: QueryRequest):
+    """
+    Answer user questions using the indexed PDF.
+    """
 
-    answer = get_answer(request.query)
+    # Validate query
+    if not request.query.strip():
+        raise HTTPException(
+            status_code=400,
+            detail="Query cannot be empty."
+        )
 
-    return {
-        "question": request.query,
-        "answer": answer
-    }
+    try:
+        answer = get_answer(request.query)
 
-print("\nRegistered Routes:")
-for route in app.routes:
-    print(route.methods, route.path)
+        return {
+            "question": request.query,
+            "answer": answer
+        }
+
+    except FileNotFoundError:
+        raise HTTPException(
+            status_code=404,
+            detail="Vector database not found. Please upload a PDF first."
+        )
+
+    except Exception as e:
+        raise HTTPException(
+            status_code=500,
+            detail=f"Error generating answer: {str(e)}"
+        )
