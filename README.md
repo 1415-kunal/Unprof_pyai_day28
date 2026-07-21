@@ -1,63 +1,83 @@
-# Day 27 – Environment & Security
+# 📚 PDF RAG Chatbot
 
-## Objective
-
-Prepare the application for deployment by improving security and organizing the project using industry-standard practices.
+> A production-ready **Retrieval-Augmented Generation (RAG)** chatbot built with **FastAPI**, **Streamlit**, **LangChain**, **FAISS**, and **Google Gemini**. Upload any PDF, create a vector database, and ask natural language questions based on the document.
 
 ---
 
-## What Was Implemented
+## ✨ Features
 
-### 1. Environment Variable Management
+* 📄 Upload and process PDF documents
+* 🔍 Semantic search using FAISS Vector Database
+* 🤖 AI-powered question answering with Google Gemini
+* ⚡ FastAPI backend with REST APIs
+* 💬 Interactive Streamlit chat interface
+* 🔒 Secure API key management using `.env`
+* ✅ Input validation and graceful error handling
+* 🧪 Unit testing with `pytest`
+* 📖 Interactive Swagger API documentation
 
-* Installed the `python-dotenv` package.
-* Created a `.env` file to securely store sensitive information.
-* Moved the Google Gemini API key from the source code to the `.env` file.
-* Loaded environment variables using `load_dotenv()`.
+---
 
-Example:
+## 📸 Project Preview
 
-```env
-GOOGLE_API_KEY=your_google_api_key
+### Streamlit Interface
+
+* Upload PDF documents
+* Chat with your document
+* Conversation history
+* Backend status monitoring
+
+### FastAPI Backend
+
+* Upload PDF endpoint
+* Ask question endpoint
+* Automatic vector database creation
+* Interactive API documentation
+
+---
+
+# 🏗️ Project Architecture
+
+```text
+                ┌────────────────────┐
+                │    Streamlit UI    │
+                └─────────┬──────────┘
+                          │
+                    HTTP Requests
+                          │
+                ┌─────────▼──────────┐
+                │    FastAPI API     │
+                └─────────┬──────────┘
+                          │
+                ┌─────────▼──────────┐
+                │    RAG Pipeline    │
+                └─────────┬──────────┘
+                          │
+        ┌─────────────────┼─────────────────┐
+        │                 │                 │
+        ▼                 ▼                 ▼
+ PDF Loader        FAISS Vector DB      Gemini LLM
 ```
 
 ---
 
-### 2. Secure API Key Handling
+# 🚀 Tech Stack
 
-The application now reads the API key using:
-
-```python
-import os
-from dotenv import load_dotenv
-
-load_dotenv()
-
-GOOGLE_API_KEY = os.getenv("GOOGLE_API_KEY")
-```
-
-A validation check was also added to ensure the application displays a clear error if the API key is missing.
-
----
-
-### 3. Updated `.gitignore`
-
-Added important files and folders to `.gitignore` to prevent sensitive or unnecessary files from being committed to Git.
-
-Ignored files include:
-
-* `.env`
-* `__pycache__/`
-* `venv/`
-* `uploads/`
-* `vector_store/`
-* `.vscode/`
+| Category        | Technology             |
+| --------------- | ---------------------- |
+| Backend         | FastAPI                |
+| Frontend        | Streamlit              |
+| LLM             | Google Gemini          |
+| Framework       | LangChain              |
+| Embeddings      | HuggingFace Embeddings |
+| Vector Database | FAISS                  |
+| Validation      | Pydantic               |
+| Testing         | Pytest                 |
+| Environment     | python-dotenv          |
 
 ---
 
-### 4. Project Organization
-
-The project structure was cleaned and organized for better maintainability.
+# 📂 Project Structure
 
 ```text
 PDF_RAG_CHATBOT/
@@ -65,55 +85,231 @@ PDF_RAG_CHATBOT/
 ├── app.py
 ├── config.py
 ├── create_vector_db.py
+├── rag_chain.py
 ├── models.py
-├── rag.py
+├── streamlit_app.py
 │
 ├── uploads/
 ├── vector_store/
 ├── tests/
+│   └── test_api.py
 │
-├── .env
-├── .gitignore
 ├── requirements.txt
-└── README.md
+├── README.md
+├── .env
+└── .gitignore
 ```
 
 ---
 
-### 5. Dependency Management
+# ⚙️ Installation
 
-Installed:
-
-```text
-python-dotenv
-```
-
-Updated the project dependencies using:
+## 1️⃣ Clone Repository
 
 ```bash
-pip freeze > requirements.txt
+git clone https://github.com/your-username/pdf-rag-chatbot.git
+
+cd pdf-rag-chatbot
 ```
 
 ---
 
-### 6. Verification
+## 2️⃣ Create Virtual Environment
 
-Verified that:
+```bash
+python -m venv .venv
+```
 
-* The application loads the API key successfully from the `.env` file.
-* The FastAPI server starts without errors.
-* The `/upload` endpoint creates the vector database successfully.
-* The `/ask` endpoint generates answers using the securely loaded API key.
-* The `.env` file is not tracked by Git.
+### Windows
+
+```bash
+.venv\Scripts\activate
+```
+
+### Linux / macOS
+
+```bash
+source .venv/bin/activate
+```
 
 ---
 
-## Outcome
+## 3️⃣ Install Dependencies
 
-After completing Day 27, the project:
+```bash
+pip install -r requirements.txt
+```
 
-* Stores API keys securely.
-* Prevents accidental exposure of sensitive information.
-* Follows Python deployment best practices.
-* Has a cleaner and more maintainable project structure.
-* Is better prepared for deployment to production environments.
+---
+
+# 🔐 Environment Variables
+
+Create a `.env` file in the project root.
+
+```env
+GOOGLE_API_KEY=YOUR_GEMINI_API_KEY
+```
+
+---
+
+# ▶️ Run the Backend
+
+```bash
+uvicorn app:app --reload
+```
+
+Backend URL
+
+```
+http://127.0.0.1:8000
+```
+
+Swagger Documentation
+
+```
+http://127.0.0.1:8000/docs
+```
+
+ReDoc Documentation
+
+```
+http://127.0.0.1:8000/redoc
+```
+
+---
+
+# 💻 Run the Frontend
+
+```bash
+streamlit run streamlit_app.py
+```
+
+---
+
+# 📄 How to Use
+
+### Step 1
+
+Start the FastAPI server.
+
+### Step 2
+
+Start the Streamlit application.
+
+### Step 3
+
+Upload a PDF document.
+
+### Step 4
+
+Wait until indexing is completed.
+
+### Step 5
+
+Ask questions about the uploaded document.
+
+---
+
+# 📡 API Endpoints
+
+## Home
+
+```http
+GET /
+```
+
+Returns API status.
+
+---
+
+## Upload PDF
+
+```http
+POST /upload
+```
+
+Uploads a PDF and creates the FAISS vector database.
+
+---
+
+## Ask Question
+
+```http
+POST /ask
+```
+
+Example Request
+
+```json
+{
+    "query": "What is Machine Learning?"
+}
+```
+
+Example Response
+
+```json
+{
+    "question": "What is Machine Learning?",
+    "answer": "Machine Learning is..."
+}
+```
+
+---
+
+# 🧪 Testing
+
+Run all tests
+
+```bash
+python -m pytest
+```
+
+Example Output
+
+```text
+=============================
+3 passed
+=============================
+```
+
+---
+
+# 🛡️ Error Handling
+
+The application gracefully handles:
+
+* Empty PDF uploads
+* Invalid file types
+* Empty user queries
+* Missing vector database
+* Backend connection failures
+* Corrupted PDF files
+* Unexpected runtime exceptions
+
+---
+
+# 📌 Future Improvements
+
+* Multi-PDF support
+* Chat history persistence
+* Docker deployment
+* User authentication
+* Cloud vector database
+* Conversation memory
+* PDF summarization
+* Source citations
+
+---
+
+# 👨‍💻 Author
+
+**Kunal Walunj**
+
+Artificial Intelligence & Data Science Engineering Student
+
+Python • Machine Learning • Generative AI • FastAPI • Streamlit
+
+---
+
+# ⭐ If you found this project helpful, consider giving it a star on GitHub!
